@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentación PRO: APIs y Redes Programables</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Source+Code+Pro:wght@400;600&display=swap');
+
+        :root {
+            --color-bg: #121212;
+            --color-surface: #1E1E1E;
+            --color-primary: #3A3A3A;
+            --color-secondary: #BB86FC;
+            --color-accent: #03DAC6;
+            --color-text: #E0E0E0;
+            --color-text-secondary: #A0A0A0;
+            --font-main: 'Roboto', sans-serif;
+            --font-code: 'Source Code Pro', monospace;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 95vw;
+            height: 95vh;
+            max-width: 1400px;
+            max-height: 900px;
+            background-color: var(--color-surface);
+            border-radius: 20px;
+            border: 1px solid var(--color-primary);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            padding: 40px 60px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+            box-sizing: border-box;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .slide h1 { font-size: 3.8rem; color: var(--color-accent); margin-bottom: 10px; }
+        .slide h2 { font-size: 2.8rem; color: var(--color-secondary); margin-bottom: 30px; border-bottom: 4px solid var(--color-primary); padding-bottom: 15px; width: 80%; }
+        .slide h3 { font-size: 1.6rem; color: var(--color-text); }
+        .slide h4 { font-size: 1.3rem; color: var(--color-accent); margin-top: 20px; }
+        .slide p, .slide li { font-size: 1.25rem; line-height: 1.7; max-width: 900px; color: var(--color-text-secondary); }
+        .slide strong { color: var(--color-accent); font-weight: 600; }
+
+        .slide ul {
+            list-style: none; padding: 0; text-align: left; width: 80%;
+        }
+        .slide ul li {
+            background: rgba(0,0,0,0.2);
+            margin-bottom: 12px; padding: 15px; border-radius: 8px;
+            border-left: 5px solid var(--color-secondary);
+            transition: all 0.3s ease;
+        }
+        .slide ul li:hover { transform: translateX(10px); background: var(--color-primary); }
+
+        .navigation {
+            position: absolute; bottom: 25px; width: 100%; display: flex; justify-content: space-between; padding: 0 40px; box-sizing: border-box;
+        }
+        .nav-btn {
+            background-color: var(--color-secondary); color: #000; border: none; padding: 12px 30px; border-radius: 50px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease;
+        }
+        .nav-btn:hover { background-color: var(--color-accent); box-shadow: 0 0 20px var(--color-accent); }
+        .nav-btn:disabled { background-color: #444; color: #888; cursor: not-allowed; box-shadow: none; }
+
+        .slide-counter { position: absolute; bottom: 35px; left: 50%; transform: translateX(-50%); font-size: 1rem; color: #777; }
+
+        .interactive-buttons, .tab-buttons { display: flex; gap: 15px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+        .interactive-btn, .tab-btn {
+            background-color: var(--color-primary); border: 2px solid var(--color-secondary); color: var(--color-text); padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: all 0.3s ease;
+        }
+        .interactive-btn:hover, .tab-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+        .interactive-btn.active, .tab-btn.active { background-color: var(--color-secondary); color: #000; border-color: var(--color-secondary); font-weight: bold; }
+
+        .code-block {
+            background-color: #0D0D0D; color: #C5C8C6; padding: 20px; border-radius: 8px; text-align: left; font-family: var(--font-code); white-space: pre-wrap; width: 80%; max-width: 800px; margin-top: 20px; border: 1px solid var(--color-primary); display: none;
+        }
+        .code-block .code-method { color: #C397D8; } .code-block .code-url { color: #81A2BE; } .code-block .code-key { color: #B5BD68; } .code-block .code-string { color: #F0C674; } .code-block .code-comment { color: #5F5F5F; } .code-block .code-status-ok { color: #B5BD68; } .code-block .code-status-created { color: #81A2BE; } .code-block .code-status-error { color: #DE935F; }
+
+        .tab-content { display: none; animation: fadeIn 0.5s; width: 100%; margin-top: 20px; }
+        .tab-content.active { display: block; }
+
+        .grid-container {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; width: 90%; margin-top: 20px;
+        }
+        .grid-item {
+            background: var(--color-primary); padding: 20px; border-radius: 10px;
+        }
+        .grid-item h4 { margin: 0 0 10px 0; color: var(--color-accent); }
+
+        .sdn-diagram {
+            display: flex; flex-direction: column; align-items: center; width: 100%; gap: 10px; margin-top: 15px;
+        }
+        .sdn-box { background: var(--color-primary); padding: 15px; border-radius: 10px; width: 70%; }
+        .sdn-box h4 { margin: 0 0 10px 0; color: var(--color-secondary); }
+        .sdn-api-label { font-family: var(--font-code); color: var(--color-accent); font-weight: bold; }
+        .sdn-arrow { font-size: 1.5rem; color: var(--color-text-secondary); }
+
+        .reveal-list li { opacity: 0; transform: translateX(-20px); transition: all 0.5s ease-out; }
+        .reveal-list li.visible { opacity: 1; transform: translateX(0); }
+
+        table { width: 90%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid var(--color-primary); padding: 12px; text-align: left; }
+        th { background-color: var(--color-primary); color: var(--color-secondary); }
+        tbody tr:hover { background-color: #2a2a2a; }
+
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container">
+
+        <!-- Slide 1: Title -->
+        <section class="slide active"><h1>APIs y Redes Programables</h1><h3>La Siguiente Frontera de la Infraestructura Digital</h3></section>
+
+        <!-- Slide 2: Agenda -->
+        <section class="slide"><h2>Agenda Profesional</h2><ul><li><b>Fundamentos de APIs:</b> El Contrato Digital</li><li><b>Arquitectura REST a Fondo:</b> Principios y Códigos de Estado</li><li><b>Buenas Prácticas de API:</b> Versionado, Documentación y Seguridad</li><li><b>Alternativas a REST:</b> GraphQL, gRPC y WebSockets</li><li><b>De la API a la Red:</b> Introducción a SDN</li><li><b>Anatomía de un Controlador SDN:</b> Northbound vs. Southbound APIs</li><li><b>Caso Práctico:</b> Automatización con Cisco APIC-EM</li></ul></section>
+
+        <!-- Slide 3: What is an API? -->
+        <section class="slide"><h2>¿Qué es una API?</h2><p>Una <b>Interfaz de Programación de Aplicaciones</b> es un conjunto de reglas, definiciones y protocolos que actúan como un <strong>contrato</strong> entre un proveedor de servicios y un consumidor, permitiendo que sistemas de software distintos se comuniquen y compartan funcionalidades y datos de manera controlada.</p><div class="grid-container"><div class="grid-item"><h4>Cliente (Consumidor)</h4><p>Aplicación que necesita un servicio (web, móvil, etc.).</p></div><div class="grid-item"><h4>API (El Contrato)</h4><p>Define qué se puede pedir, cómo pedirlo y qué se recibirá a cambio.</p></div><div class="grid-item"><h4>Servidor (Proveedor)</h4><p>Sistema que expone su funcionalidad o datos a través de la API.</p></div></div></section>
+
+        <!-- Slide 4: Intro to REST -->
+        <section class="slide"><h2>Arquitectura REST</h2><p><b>RE</b>presentational <b>S</b>tate <b>T</b>ransfer. No es un protocolo, sino un <strong>estilo de arquitectura</strong> que define un conjunto de restricciones para la creación de servicios web. Se basa en el protocolo <b>HTTP</b> y su semántica.</p><p>Su idea central es tratar a la información como <b>Recursos</b>, manipulables a través de identificadores únicos (URIs).</p></section>
+
+        <!-- Slide 5: REST Principles -->
+        <section class="slide"><h2>Principios Clave de REST</h2><div class="grid-container"><div class="grid-item"><h4>Cliente-Servidor</h4><p>Separación de responsabilidades. El cliente (UI) y el servidor (lógica/datos) evolucionan de forma independiente.</p></div><div class="grid-item"><h4>Stateless (Sin Estado)</h4><p>Cada petición del cliente al servidor debe contener toda la información necesaria para ser entendida. El servidor no guarda ningún contexto del cliente entre peticiones.</p></div><div class="grid-item"><h4>Cacheable</h4><p>Las respuestas deben poder definirse como cacheables o no. Esto mejora la escalabilidad y el rendimiento.</p></div><div class="grid-item"><h4>Sistema de Capas (Layered System)</h4><p>El cliente no necesita saber si está conectado al servidor final o a un intermediario (proxy, balanceador de carga).</p></div><div class="grid-item"><h4>Interfaz Uniforme</h4><p>La restricción más importante. Simplifica y desacopla la arquitectura. Se compone de varios sub-principios.</p></div></div></section>
+
+        <!-- Slide 6: REST Verbs -->
+        <section class="slide"><h2>Operaciones REST (Verbos HTTP)</h2><p>La semántica de HTTP se usa para operar sobre los recursos (CRUD).</p><div class="interactive-buttons"><button class="interactive-btn active" onclick="showCode('get')">GET</button><button class="interactive-btn" onclick="showCode('post')">POST</button><button class="interactive-btn" onclick="showCode('put')">PUT</button><button class="interactive-btn" onclick="showCode('delete')">DELETE</button></div><div id="get-code" class="code-block" style="display:block;"><span class="code-method">GET</span> <span class="code-url">/api/v1/users/123</span><br><span class="code-comment">// Recupera el usuario con id 123. Es una operación segura e idempotente.</span></div><div id="post-code" class="code-block"><span class="code-method">POST</span> <span class="code-url">/api/v1/users</span><br><span class="code-comment">// Crea un nuevo usuario con los datos enviados en el body. No es idempotente.</span></div><div id="put-code" class="code-block"><span class="code-method">PUT</span> <span class="code-url">/api/v1/users/123</span><br><span class="code-comment">// Reemplaza completamente el usuario 123 con los datos del body. Es idempotente.</span></div><div id="delete-code" class="code-block"><span class="code-method">DELETE</span> <span class="code-url">/api/v1/users/123</span><br><span class="code-comment">// Elimina el usuario 123. Es idempotente.</span></div></section>
+
+        <!-- Slide 7: HTTP Status Codes -->
+        <section class="slide"><h2>Códigos de Estado HTTP</h2><p>La API comunica el resultado de una petición usando códigos de estado estandarizados.</p><table><thead><tr><th>Rango</th><th>Significado</th><th>Ejemplos Comunes</th></tr></thead><tbody><tr><td><strong style="color:#81A2BE">2xx</strong></td><td>Éxito</td><td><b>200 OK</b>, <b>201 Created</b>, <b>204 No Content</b></td></tr><tr><td><strong style="color:#B5BD68">3xx</strong></td><td>Redirección</td><td><b>301 Moved Permanently</b>, <b>304 Not Modified</b></td></tr><tr><td><strong style="color:#DE935F">4xx</strong></td><td>Error del Cliente</td><td><b>400 Bad Request</b>, <b>401 Unauthorized</b>, <b>403 Forbidden</b>, <b>404 Not Found</b></td></tr><tr><td><strong style="color:#CC6666">5xx</strong></td><td>Error del Servidor</td><td><b>500 Internal Server Error</b>, <b>502 Bad Gateway</b>, <b>503 Service Unavailable</b></td></tr></tbody></table></section>
+
+        <!-- Slide 8: Versioning -->
+        <section class="slide"><h2>Buena Práctica: Versionado</h2><p>Una API debe poder evolucionar sin romper las aplicaciones cliente existentes. El versionado es clave.</p><div class="tab-buttons"><button class="tab-btn active" data-tab="uri-ver">En la URI</button><button class="tab-btn" data-tab="header-ver">En Cabecera (Header)</button></div><div id="uri-ver" class="tab-content active"><h4>Versionado en la URI</h4><p>Es el método más común y visible. Se incluye el número de versión en la URL.</p><div class="code-block" style="display:block; text-align:center;"><span class="code-url">https://api.ejemplo.com/<b>v1</b>/usuarios</span><br><span class="code-url">https://api.ejemplo.com/<b>v2</b>/usuarios</span></div></div><div id="header-ver" class="tab-content"><h4>Versionado en Cabecera</h4><p>Considerado más "puro" por algunos. La URI del recurso no cambia, la versión se solicita en una cabecera HTTP.</p><div class="code-block" style="display:block; text-align:center;"><span class="code-method">GET /usuarios</span> HTTP/1.1<br>Host: api.ejemplo.com<br><span class="code-key">Accept-version</span>: <span class="code-string">v1</span></div></div></section>
+
+        <!-- Slide 9: Documentation -->
+        <section class="slide"><h2>Buena Práctica: Documentación</h2><p>Una API sin documentación es inútil. La especificación <strong>OpenAPI (antes Swagger)</strong> es el estándar de facto para describir APIs REST.</p><p>Permite generar documentación interactiva, SDKs de cliente y más, de forma automática.</p><img src="https://raw.githubusercontent.com/swagger-api/swagger.io/wordpress/images/assets/SW-logo-clr.png" alt="Swagger Logo" style="max-height: 150px; margin-top: 20px;"></section>
+
+        <!-- Slide 10: Security -->
+        <section class="slide"><h2>Buena Práctica: Seguridad</h2><p>Proteger una API es fundamental. Algunos mecanismos comunes:</p><div class="grid-container"><div class="grid-item"><h4>API Keys</h4><p>Una clave secreta que se envía en cada petición para identificar al cliente. Simple pero poco granular.</p></div><div class="grid-item"><h4>OAuth 2.0</h4><p>Un estándar de <b>autorización</b>. Permite que una aplicación obtenga acceso limitado a una cuenta de usuario en otro servicio (ej. "Iniciar sesión con Google").</p></div><div class="grid-item"><h4>JWT (JSON Web Tokens)</h4><p>Un método de <b>autenticación</b>. El servidor genera un "token" firmado que contiene información del usuario. El cliente envía este token en futuras peticiones para demostrar quién es.</p></div></div></section>
+
+        <!-- Slide 11: Non-REST -->
+        <section class="slide"><h2>Alternativas a REST</h2><p>REST no es la única solución. Otras arquitecturas resuelven problemas específicos.</p><div class="tab-buttons"><button class="tab-btn active" data-tab="graphql-tab">GraphQL</button><button class="tab-btn" data-tab="grpc-tab">gRPC</button><button class="tab-btn" data-tab="ws-tab">WebSockets</button></div><div id="graphql-tab" class="tab-content active"><h3>GraphQL: Flexibilidad</h3><p>Permite al cliente pedir exactamente los datos que necesita, evitando over/under-fetching. Ideal para frontends complejos y apps móviles.</p></div><div id="grpc-tab" class="tab-content"><h3>gRPC: Rendimiento</h3><p>Comunicación de alto rendimiento entre microservicios usando HTTP/2 y Protocol Buffers. Mucho más rápido que JSON/REST.</p></div><div id="ws-tab" class="tab-content"><h3>WebSockets: Tiempo Real</h3><p>Comunicación bidireccional y persistente. El servidor puede "empujar" datos al cliente. Ideal para chats, notificaciones y juegos.</p></div></section>
+
+        <!-- Slide 12: Languages -->
+        <section class="slide"><h2>Ecosistema de Desarrollo</h2><p>La elección del lenguaje y framework depende del caso de uso, rendimiento y conocimiento del equipo.</p><table><thead><tr><th>Lenguaje</th><th>Frameworks Populares</th><th>Fortalezas</th></tr></thead><tbody><tr><td><b>Python</b></td><td>FastAPI, Django REST</td><td>Rapidez de desarrollo, ecosistema de IA/Datos.</td></tr><tr><td><b>JavaScript (Node.js)</b></td><td>Express.js, NestJS</td><td>Isomórfico (mismo lenguaje en front/back), gran comunidad.</td></tr><tr><td><b>Java</b></td><td>Spring Boot, Quarkus</td><td>Robustez, rendimiento, ecosistema empresarial maduro.</td></tr><tr><td><b>Go</b></td><td>Gin, Echo (Nativo)</td><td>Concurrencia nativa, binarios pequeños, alto rendimiento.</td></tr><tr><td><b>C# (.NET)</b></td><td>ASP.NET Core</td><td>Excelente rendimiento, integración con ecosistema Microsoft.</td></tr></tbody></table></section>
+
+        <!-- Slide 13: SDN Intro -->
+        <section class="slide"><h2>De la API a la Red: SDN</h2><p><b>Software-Defined Networking</b> desacopla el plano de control (el cerebro que decide a dónde va el tráfico) del plano de datos (los switches que reenvían el tráfico).</p><p>Esta centralización del control permite que la red sea gestionada y automatizada como si fuera una pieza de software, a través de <b>APIs</b>.</p></section>
+
+        <!-- Slide 14: Northbound vs Southbound -->
+        <section class="slide"><h2>Anatomía de un Controlador SDN</h2><p>Un controlador SDN se comunica a través de dos tipos de APIs:</p><div class="sdn-diagram"><div class="sdn-box"><h4>Aplicaciones / Scripts de Automatización</h4></div><div class="sdn-arrow">⬇</div><div class="sdn-api-label">API Northbound (Generalmente REST/JSON)</div><div class="sdn-arrow">⬇</div><div class="sdn-box" style="border: 3px solid var(--color-secondary);"><h4>Controlador SDN (Cerebro)</h4></div><div class="sdn-arrow">⬇</div><div class="sdn-api-label">API Southbound (OpenFlow, NETCONF/RESTCONF, etc.)</div><div class="sdn-arrow">⬇</div><div class="sdn-box"><h4>Infraestructura de Red (Switches, Routers)</h4></div></div></section>
+
+        <!-- Slide 15: APIC-EM -->
+        <section class="slide"><h2>Controlador: Cisco APIC-EM</h2><p>El <b>Application Policy Infrastructure Controller - Enterprise Module</b> es la solución de Cisco para SDN en redes empresariales.</p><ul><li><b>Abstracción:</b> Oculta la complejidad de la red subyacente.</li><li><b>API Northbound:</b> Provee una potente API REST para que los desarrolladores y administradores puedan programar la red.</li><li><b>Intención de Negocio:</b> Permite traducir requerimientos de negocio (ej. "priorizar el tráfico de video") en políticas de red concretas y automatizadas.</li></ul></section>
+
+        <!-- Slide 16: Use Case -->
+        <section class="slide"><h2>Caso Práctico: Automatización</h2><p><b>Escenario:</b> Un dispositivo no autorizado se conecta a la red.</p><div class="interactive-buttons"><button class="interactive-btn" onclick="revealNextStep()">Iniciar Secuencia</button></div><ul class="reveal-list"><li><b>Paso 1:</b> Sistema de monitoreo detecta IP anómala y consulta la API de APIC-EM.<div class="code-block" style="display:block; font-size:0.9rem; margin-top:10px;"><span class="code-method">GET</span> <span class="code-url">/api/v1/host?hostIp=192.168.1.100</span></div></li><li><b>Paso 2:</b> La API responde con la ubicación física del host (Switch ID, Puerto).</li><li><b>Paso 3:</b> Un script de seguridad aplica una ACL de "cuarentena" a ese puerto específico mediante otra llamada a la API.</li><li><b>Resultado:</b> El dispositivo es aislado en segundos, de forma automática. <strong>La intención (aislar amenaza) se traduce en acción de red.</strong></li></ul></section>
+
+        <!-- Slide 17: Conclusion -->
+        <section class="slide"><h2>Conclusiones Profesionales</h2><ul><li>Las APIs son el <strong>pilar de la agilidad</strong> en el desarrollo de software y la operación de infraestructura.</li><li>Dominar <strong>REST, sus principios y buenas prácticas</strong> (versionado, seguridad, documentación) es esencial para construir sistemas robustos.</li><li><strong>SDN</strong> es la aplicación de los principios de las APIs al mundo de las redes, permitiendo una <strong>automatización y orquestación</strong> sin precedentes.</li><li>Los controladores como APIC-EM son los habilitadores que nos permiten pasar de una gestión reactiva a una <strong>operación proactiva y basada en la intención</strong>.</li></ul></section>
+
+        <!-- Slide 18: Q&A -->
+        <section class="slide"><h1>¿Preguntas?</h1></section>
+
+        <!-- Navigation -->
+        <div class="navigation"><button id="prev-btn" class="nav-btn">Anterior</button><button id="next-btn" class="nav-btn">Siguiente</button></div>
+        <div id="slide-counter" class="slide-counter"></div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const slideCounter = document.getElementById('slide-counter');
+        let currentSlide = 0;
+        let currentStep = 0;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+            currentSlide = index;
+            updateNav();
+            if (slides[index].querySelector('.reveal-list')) resetRevealList();
+        }
+
+        function updateNav() {
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+            slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+        }
+
+        nextBtn.addEventListener('click', () => { if (currentSlide < slides.length - 1) showSlide(currentSlide + 1); });
+        prevBtn.addEventListener('click', () => { if (currentSlide > 0) showSlide(currentSlide - 1); });
+
+        function showCode(verb) {
+            document.querySelectorAll('.slide.active .code-block').forEach(block => block.style.display = 'none');
+            document.getElementById(`${verb}-code`).style.display = 'block';
+            document.querySelectorAll('.slide.active .interactive-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const tabId = e.target.dataset.tab;
+                const parentSlide = e.target.closest('.slide');
+                parentSlide.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                parentSlide.querySelector(`#${tabId}`).classList.add('active');
+                parentSlide.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+            });
+        });
+
+        function resetRevealList() {
+            currentStep = 0;
+            document.querySelectorAll('.reveal-list li').forEach(li => li.classList.remove('visible'));
+        }
+
+        function revealNextStep() {
+            const steps = document.querySelectorAll('.slide.active .reveal-list li');
+            if (currentStep < steps.length) {
+                steps[currentStep].classList.add('visible');
+                currentStep++;
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextBtn.click();
+            else if (e.key === 'ArrowLeft') prevBtn.click();
+        });
+
+        showSlide(0);
+    </script>
+</body>
+</html>
